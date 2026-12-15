@@ -30,9 +30,9 @@ export const PROJECTS: Project[] = [
     image: "/projects/combolab.png"
   },
   {
-    id: "tba",
-    name: "TBA",
-    mark: "極秘",
-    markLang: "ja"
+    id: "rototo",
+    name: "Rototo: Rototed",
+    href: "https://rototorototed.win",
+    image: "/projects/rototo.png"
   }
 ];

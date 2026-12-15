@@ -20,9 +20,13 @@
       "combolab": {
         "tagline": "Creator"
       },
-      "tba": {
-        "tagline": "Coming soon"
+      "rototo": {
+        "tagline": "Creator"
       }
+    },
+    "teaser": {
+      "name": "TBA",
+      "tagline": "Coming soon"
     },
     "contact": {
       "title": "Get in touch",

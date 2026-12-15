@@ -4,6 +4,7 @@ import Footer from "@/components/Footer.astro";
 import CompanyLogo from "@/components/CompanyLogo.astro";
 import CircleLink from "@/components/CircleLink.astro";
 import LatticeBackground from "@/components/LatticeBackground.astro";
+import Monogram from "@/components/Monogram.astro";
 import {SITE_EMAIL} from "@/consts";
 import {PROJECTS} from "@/data/projects";
 import {
@@ -71,9 +72,10 @@ const monogram = (name: string) =>
                   />
                 </>
               ) : (
-                <span class="monogram" lang={project.markLang}>
-                  {project.mark ?? monogram(project.name)}
-                </span>
+                <Monogram
+                  text={project.mark ?? monogram(project.name)}
+                  lang={project.markLang}
+                />
               )}
             </CircleLink>
           ))}
@@ -219,24 +221,6 @@ const monogram = (name: string) =>
     @media (--small-viewport) {
       gap: 2.5rem 0.5rem;
     }
-  }
-
-  .monogram {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-  }
-
-  .monogram:lang(ja) {
-    font-family:
-      "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    /* Optical centring: trailing tracking would push the mark left. */
-    margin-right: -0.06em;
   }
 
   .orbit-text {
