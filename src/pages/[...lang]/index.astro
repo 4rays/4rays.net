@@ -52,25 +52,32 @@ const monogram = (name: string) =>
               name={project.name}
               tagline={t.home.projects[project.id].tagline}
             >
-              {project.image ? (
+              {project.icon ? (
                 <>
-                  <img
-                    src={project.image}
-                    alt=""
-                    width="256"
-                    height="256"
-                    loading="lazy"
+                  <span
+                    class="stamp"
+                    style={{"--icon-scale": project.iconScale}}
+                    set:html={project.icon}
                   />
-                  <img
-                    src={project.image}
-                    alt=""
-                    aria-hidden="true"
-                    class="reveal"
-                    width="256"
-                    height="256"
-                    loading="lazy"
-                  />
+                  {project.image && (
+                    <img
+                      src={project.image}
+                      alt=""
+                      class="reveal"
+                      width="256"
+                      height="256"
+                      loading="lazy"
+                    />
+                  )}
                 </>
+              ) : project.image ? (
+                <img
+                  src={project.image}
+                  alt=""
+                  width="256"
+                  height="256"
+                  loading="lazy"
+                />
               ) : (
                 <Monogram
                   text={project.mark ?? monogram(project.name)}
