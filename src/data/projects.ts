@@ -31,7 +31,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "rototo",
-    name: "Rototo: Rototed",
+    name: "Rototo",
     href: "https://rototorototed.win",
     image: "/projects/rototo.png"
   }
