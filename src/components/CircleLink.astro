@@ -87,15 +87,14 @@ const Tag = href ? "a" : "div";
     transform: scale(1.001);
   }
 
-  .disc:has(:global(.stamp)) {
-    background: var(--accent);
-  }
-
+  /* The stamp fills the disc (which clips it round) and carries its own
+     accent fill, so the glyph never sits on the plain card colour. */
   .disc :global(.stamp) {
     display: grid;
     place-items: center;
     width: 100%;
     height: 100%;
+    background: var(--accent);
     color: var(--stamp-foreground);
   }
 
