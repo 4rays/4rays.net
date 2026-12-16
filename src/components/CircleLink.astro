@@ -1,8 +1,9 @@
 ---
 /**
  * A circular link. The disc content comes from the default slot.
- * Image discs carry an orange monochrome tint at rest; hover / focus traces
- * the ring in and crossfades a colour copy of the image over the tint.
+ * A project glyph (`.stamp`) shows in one colour on an accent disc at rest;
+ * hover / focus traces the ring in and crossfades the colour image
+ * (`img.reveal`) over it.
  */
 interface Props {
   /** Leave out to render a non-interactive circle (for example, an unreleased project). */
@@ -74,8 +75,6 @@ const Tag = href ? "a" : "div";
     box-shadow:
       inset 0 0 0 1px var(--border),
       0 10px 30px -12px rgb(0 0 0 / 0.45);
-    /* Keep the tint overlay's blend mode inside the disc. */
-    isolation: isolate;
     transition:
       box-shadow 0.5s var(--ease),
       background-color 0.4s var(--ease);
@@ -88,21 +87,23 @@ const Tag = href ? "a" : "div";
     transform: scale(1.001);
   }
 
-  /* Orange monochrome tint at rest: the accent hue over the image's own
-     luminance, so the artwork stays recognizable. The blend layer and the
-     image under it never animate; WebKit's blend compositing stays stable
-     that way, and the reveal happens on a colour copy above the tint. */
-  .disc:has(:global(img))::after {
-    content: "";
-    position: absolute;
-    inset: 0;
+  /* The stamp fills the disc (which clips it round) and carries its own
+     accent fill, so the glyph never sits on the plain card colour. */
+  .disc :global(.stamp) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
     background: var(--accent);
-    mix-blend-mode: color;
-    pointer-events: none;
+    color: var(--stamp-foreground);
   }
 
-  /* The colour copy fades straight in over the static tint, so WebKit
-     never recomposites the blend group during the transition. */
+  .disc :global(.stamp svg) {
+    width: calc(52% * var(--icon-scale, 1));
+    height: calc(52% * var(--icon-scale, 1));
+  }
+
+  /* The colour image fades in over the glyph. */
   .disc :global(img.reveal) {
     position: absolute;
     inset: 0;

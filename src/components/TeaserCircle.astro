@@ -1,0 +1,21 @@
+---
+/**
+ * A non-interactive "coming soon" circle for an unannounced project.
+ * Not on the page today; put it in the home page's circle list, before the
+ * contact circle, to show it again.
+ */
+import CircleLink from "@/components/CircleLink.astro";
+import Monogram from "@/components/Monogram.astro";
+import type {Locale} from "@/i18n/constants";
+import {useTranslations} from "@/i18n/utils";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+---
+
+<CircleLink name={t.home.teaser.name} tagline={t.home.teaser.tagline}>
+  <Monogram text="極秘" lang="ja" />
+</CircleLink>

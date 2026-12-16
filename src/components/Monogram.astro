@@ -1,0 +1,37 @@
+---
+/**
+ * Text mark inside a circle disc, for a project without an image.
+ * Japanese marks get a mincho face and optical centring.
+ */
+interface Props {
+  text: string;
+  /** Language of `text`, for correct glyphs and pronunciation. */
+  lang?: string;
+}
+
+const {text, lang} = Astro.props;
+---
+
+<span class="monogram" lang={lang}>
+  {text}
+</span>
+
+<style>
+  .monogram {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .monogram:lang(ja) {
+    font-family:
+      "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    /* Optical centring: trailing tracking would push the mark left. */
+    margin-right: -0.06em;
+  }
+</style>

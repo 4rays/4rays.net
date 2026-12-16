@@ -42,8 +42,11 @@ three CI commands.
   - `Footer.astro` — page footer.
   - `LatticeBackground.astro` — canvas lattice background; reads its colors
     from CSS tokens and re-reads them when the `dark` class changes.
+  - `Monogram.astro` — text mark inside a circle that has no image.
   - `SetTheme.astro` — inline script that sets or removes the `dark` class on
     `<html>` before first paint. Must stay first in `Base.astro`'s `<head>`.
+  - `TeaserCircle.astro` — a "coming soon" circle with the 極秘 mark. Not on
+    the page today; add it to the circle list to show it again.
 - [src/data/projects.ts](src/data/projects.ts) — the project circles shown on
   the home page.
 - [src/consts.ts](src/consts.ts) — site-wide constants (URL, author, contact).

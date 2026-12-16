@@ -19,6 +19,8 @@
   --accent-foreground: #13151a;
   --accent-ink: rgb(184 66 16);
   --logo: #e6440e;
+  /* Project glyphs at rest: this colour on an accent disc, in both themes. */
+  --stamp-foreground: #fff1e6;
 
   /* Canvas inputs for LatticeBackground: a full color for the base grid and
      RGB triplets for the colors it mixes itself. */

@@ -4,6 +4,7 @@ import Footer from "@/components/Footer.astro";
 import CompanyLogo from "@/components/CompanyLogo.astro";
 import CircleLink from "@/components/CircleLink.astro";
 import LatticeBackground from "@/components/LatticeBackground.astro";
+import Monogram from "@/components/Monogram.astro";
 import {SITE_EMAIL} from "@/consts";
 import {PROJECTS} from "@/data/projects";
 import {
@@ -51,29 +52,37 @@ const monogram = (name: string) =>
               name={project.name}
               tagline={t.home.projects[project.id].tagline}
             >
-              {project.image ? (
+              {project.icon ? (
                 <>
-                  <img
-                    src={project.image}
-                    alt=""
-                    width="256"
-                    height="256"
-                    loading="lazy"
+                  <span
+                    class="stamp"
+                    style={{"--icon-scale": project.iconScale}}
+                    set:html={project.icon}
                   />
-                  <img
-                    src={project.image}
-                    alt=""
-                    aria-hidden="true"
-                    class="reveal"
-                    width="256"
-                    height="256"
-                    loading="lazy"
-                  />
+                  {project.image && (
+                    <img
+                      src={project.image}
+                      alt=""
+                      class="reveal"
+                      width="256"
+                      height="256"
+                      loading="lazy"
+                    />
+                  )}
                 </>
+              ) : project.image ? (
+                <img
+                  src={project.image}
+                  alt=""
+                  width="256"
+                  height="256"
+                  loading="lazy"
+                />
               ) : (
-                <span class="monogram" lang={project.markLang}>
-                  {project.mark ?? monogram(project.name)}
-                </span>
+                <Monogram
+                  text={project.mark ?? monogram(project.name)}
+                  lang={project.markLang}
+                />
               )}
             </CircleLink>
           ))}
@@ -219,24 +228,6 @@ const monogram = (name: string) =>
     @media (--small-viewport) {
       gap: 2.5rem 0.5rem;
     }
-  }
-
-  .monogram {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-  }
-
-  .monogram:lang(ja) {
-    font-family:
-      "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    /* Optical centring: trailing tracking would push the mark left. */
-    margin-right: -0.06em;
   }
 
   .orbit-text {
