@@ -45,17 +45,20 @@ three CI commands.
   - `CircleLink.astro` — a project circle on the home page.
   - `CompanyLogo.astro` — the animated Four Rays logo.
   - `Footer.astro` — page footer.
+  - `GitHubMark.astro` — the GitHub icon.
   - `LatticeBackground.astro` — canvas lattice background; reads its colors
     from CSS tokens and re-reads them when the `dark` class changes.
   - `Monogram.astro` — text mark inside a circle that has no image.
+  - `PillLink.astro` — an open-source project pill on the home page.
   - `SetTheme.astro` — inline script that sets or removes the `dark` class on
     `<html>` before first paint. Must stay first in `Base.astro`'s `<head>`.
   - `xbridge/CopyLine.astro` — a command with a copy button.
-  - `xbridge/GitHubMark.astro` — the GitHub icon.
   - `TeaserCircle.astro` — a "coming soon" circle with the 極秘 mark. Not on
     the page today; add it to the circle list to show it again.
 - [src/data/projects.ts](src/data/projects.ts) — the project circles shown on
   the home page.
+- [src/data/open-source.ts](src/data/open-source.ts) — the open-source project
+  pills. Link to the project's own page if it has one, or else to GitHub.
 - [src/consts.ts](src/consts.ts) — site-wide constants (URL, author, contact).
 - [src/layouts/Base.astro](src/layouts/Base.astro) — the only layout. Owns the
   SEO head: title, description, canonical URL, Open Graph and Twitter tags

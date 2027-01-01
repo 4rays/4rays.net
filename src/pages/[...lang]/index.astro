@@ -5,7 +5,9 @@ import CompanyLogo from "@/components/CompanyLogo.astro";
 import CircleLink from "@/components/CircleLink.astro";
 import LatticeBackground from "@/components/LatticeBackground.astro";
 import Monogram from "@/components/Monogram.astro";
+import PillLink from "@/components/PillLink.astro";
 import {SITE_EMAIL} from "@/consts";
+import {OPEN_SOURCE} from "@/data/open-source";
 import {PROJECTS} from "@/data/projects";
 import {
   getLocaleFromParams,
@@ -116,6 +118,15 @@ const monogram = (name: string) =>
           </CircleLink>
         </ul>
       </section>
+
+      <section class="work" aria-labelledby="open-source-heading">
+        <h2 id="open-source-heading">{t.home.openSource.heading}</h2>
+        <ul role="list" class="pills">
+          {OPEN_SOURCE.map((project) => (
+            <PillLink {...project} />
+          ))}
+        </ul>
+      </section>
     </main>
     <Footer locale={locale} />
   </div>
@@ -144,8 +155,6 @@ const monogram = (name: string) =>
 </script>
 
 <style>
-  @custom-media --small-viewport (max-width: 38em);
-
   .page-wrapper {
     position: relative;
     z-index: 1;
@@ -225,9 +234,27 @@ const monogram = (name: string) =>
     margin: 0;
     padding: 0;
 
-    @media (--small-viewport) {
+    @media (max-width: 38em) {
       gap: 2.5rem 0.5rem;
     }
+  }
+
+  .work + .work {
+    margin-top: clamp(4rem, 9vw, 5.5rem);
+
+    h2 {
+      margin-bottom: 2rem;
+    }
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 0;
   }
 
   .orbit-text {

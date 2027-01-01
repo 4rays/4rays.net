@@ -13,6 +13,9 @@
     "work": {
       "heading": "What we're working on"
     },
+    "openSource": {
+      "heading": "What we open-sourced"
+    },
     "projects": {
       "circle": {
         "tagline": "iOS Contractor"
