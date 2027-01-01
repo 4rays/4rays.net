@@ -1,0 +1,654 @@
+---
+import Base from "@/layouts/Base.astro";
+import Footer from "@/components/Footer.astro";
+import CopyLine from "@/components/xbridge/CopyLine.astro";
+import GitHubMark from "@/components/xbridge/GitHubMark.astro";
+// Inlined, so the diagram never waits for or loses a separate request.
+import xcodeIcon from "@/assets/xbridge/xcode.webp?inline";
+import {
+  AGENT_PROMPT,
+  INSTALL_COMMAND,
+  REPO_URL,
+  SKILL_COMMAND
+} from "@/data/xbridge";
+
+const threads = [
+  {name: "build", color: "var(--tomato)"},
+  {name: "test", color: "var(--pink)"},
+  {name: "preview", color: "var(--yellow)"},
+  {name: "grep", color: "var(--cream)"},
+  {name: "docs", color: "var(--sky)"},
+  {name: "debug", color: "var(--pink)"},
+  {name: "run", color: "var(--tomato)"}
+];
+
+// Loose threads on one side, packed side by side on the other.
+const GAP = 62;
+const PACK = 22;
+const wide = threads.map((thread, i) => {
+  const from = 40 + i * GAP;
+  const to = 40 + 3 * GAP + (i - 3) * PACK;
+  return {
+    ...thread,
+    y: from,
+    d: `M150 ${from} C 420 ${from}, 420 ${to}, 660 ${to} H 1240`
+  };
+});
+const tall = threads.map((thread, i) => {
+  const from = 27 + i * 51;
+  const to = 180 + (i - 3) * PACK;
+  return {
+    ...thread,
+    x: from,
+    d: `M${from} 110 C ${from} 260, ${to} 240, ${to} 380 V 670`
+  };
+});
+---
+
+<Base
+  title="xbridge | The last Xcode CLI you need"
+  description="xbridge is a command-line tool that gives coding agents one standing connection to Xcode."
+  locale="en"
+  theme="dark"
+>
+  <nav class="top" aria-label="Page">
+    <a class="name" href="#top">
+      xbridge
+    </a>
+    <a class="icon" href={REPO_URL} aria-label="xbridge on GitHub">
+      <GitHubMark />
+    </a>
+  </nav>
+
+  <main class="page" id="top">
+    <header class="hero">
+      <div class="tilt">
+        <canvas
+          class="band"
+          data-text="xbridge"
+          role="img"
+          aria-label="A woven wristband that reads xbridge"
+        ></canvas>
+      </div>
+      <div class="hero-copy">
+        <h1>The last Xcode CLI you need.</h1>
+        <p>
+          Give your coding agent the real Xcode: builds, tests, SwiftUI
+          previews, and lldb, all from the terminal.
+        </p>
+        <div class="offer">
+          <CopyLine text={INSTALL_COMMAND} />
+          <CopyLine
+            text={AGENT_PROMPT}
+            label="Or let your agent install it"
+            action="Copy prompt"
+          />
+        </div>
+      </div>
+    </header>
+
+    <section class="mechanism" aria-labelledby="mechanism-heading">
+      <h2 id="mechanism-heading">
+        A single persistent daemon connects to Xcode.
+      </h2>
+      <p class="lede">
+        <code>xbridged</code> starts on the first command and stays up. Each new
+        command joins it, does its job, and leaves.
+      </p>
+      <svg class="defs" aria-hidden="true">
+        <symbol id="xcode" viewBox="0 0 100 100">
+          <image href={xcodeIcon} width="100" height="100" />
+        </symbol>
+      </svg>
+      <svg
+        class="weave wide"
+        viewBox="0 0 1400 452"
+        role="img"
+        aria-label="Seven loose threads named build, test, preview, grep, docs, debug and run join into one band that leads to Xcode"
+      >
+        {wide.map((t) => (
+          <g style={{"--thread": t.color}}>
+            <text x="130" y={t.y + 7} text-anchor="end">
+              {t.name}
+            </text>
+            <path d={t.d} />
+          </g>
+        ))}
+        <g class="plate">
+          <circle cx="905" cy="226" r="122"></circle>
+          <text x="905" y="235" text-anchor="middle">
+            xbridged
+          </text>
+        </g>
+        <use href="#xcode" x="1120" y="106" width="240" height="240"></use>
+      </svg>
+      <svg
+        class="weave tall"
+        viewBox="0 0 360 790"
+        role="img"
+        aria-label="Seven loose threads join into one band that leads to Xcode"
+      >
+        {tall.map((t) => (
+          <g style={{"--thread": t.color}}>
+            <text transform={`translate(${t.x + 6} 98) rotate(-90)`}>
+              {t.name}
+            </text>
+            <path d={t.d} />
+          </g>
+        ))}
+        <g class="plate">
+          <circle cx="180" cy="470" r="100"></circle>
+          <text x="180" y="478" text-anchor="middle">
+            xbridged
+          </text>
+        </g>
+        <use href="#xcode" x="72" y="590" width="216" height="216"></use>
+      </svg>
+    </section>
+
+    <section class="setup" id="setup" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Set it up once.</h2>
+      <ol role="list">
+        <li>
+          <h3>Install xbridge</h3>
+          <CopyLine text={INSTALL_COMMAND} />
+        </li>
+        <li>
+          <h3>Turn on MCP in Xcode</h3>
+          <p>
+            Open Settings, then Intelligence, then Model Context Protocol. Xcode
+            may ask for permission the first time xbridge connects.
+          </p>
+        </li>
+        <li>
+          <h3>Teach your agent</h3>
+          <CopyLine text={SKILL_COMMAND} />
+          <p>
+            Tell your agent to run it. It prints the instructions for the
+            version you installed.
+          </p>
+        </li>
+      </ol>
+      <a class="source" href={REPO_URL}>
+        <GitHubMark />
+        Read the source on GitHub
+      </a>
+    </section>
+  </main>
+  <Footer locale="en" />
+</Base>
+
+<script>
+  /**
+   * Draws the hero band as rows of stitches. The text is rasterised at one
+   * pixel per stitch.
+   */
+  type Thread = "tomato" | "pink" | "yellow" | "cream" | "night";
+
+  const GROUND: Thread = "tomato";
+  const INK: Thread = "cream";
+  const TRIM: [Thread, Thread] = ["yellow", "pink"];
+  const BORDER = 9;
+
+  const root = getComputedStyle(document.documentElement);
+  const color = (name: Thread) => root.getPropertyValue(`--${name}`).trim();
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+
+  function stitch(name: Thread, cell: number) {
+    const s = cell * dpr;
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = Math.ceil(s);
+    const ctx = sprite.getContext("2d")!;
+    // Shaded cloth underneath, then one raised thread with a soft highlight.
+    ctx.fillStyle = color(name);
+    ctx.fillRect(0, 0, sprite.width, sprite.height);
+    ctx.fillStyle = "rgb(12 20 30 / 0.3)";
+    ctx.fillRect(0, 0, sprite.width, sprite.height);
+    ctx.fillStyle = color(name);
+    ctx.beginPath();
+    ctx.roundRect(s * 0.02, 0, s * 0.94, s * 0.8, s * 0.24);
+    ctx.fill();
+    ctx.fillStyle = "rgb(255 255 255 / 0.16)";
+    ctx.fillRect(s * 0.16, s * 0.12, s * 0.62, s * 0.18);
+    return sprite;
+  }
+
+  /** Returns the thread for every stitch, row by row. */
+  function design(text: string, cols: number, rows: number) {
+    const map = new Array<Thread>(cols * rows).fill(GROUND);
+
+    // Selvedge, then a run of triangles: the Four Rays lattice as trim.
+    for (let y = 0; y < rows; y++) {
+      const edge = Math.min(y, rows - 1 - y);
+      for (let x = 0; x < cols; x++) {
+        if (edge < 2) map[y * cols + x] = "cream";
+        else if (edge < 2 + BORDER) {
+          const inside =
+            Math.abs((x % (BORDER * 2)) - BORDER) <= BORDER + 1 - edge;
+          map[y * cols + x] = TRIM[inside ? 0 : 1];
+        }
+      }
+    }
+
+    const area = rows - 2 * (BORDER + 2);
+    const pen = document.createElement("canvas");
+    pen.width = cols;
+    pen.height = rows;
+    const ctx = pen.getContext("2d", {willReadFrequently: true})!;
+    let px = area * 0.95;
+    const face = (n: number) => `${n}px "Dela Gothic One"`;
+    ctx.font = face(px);
+    const motif = Math.round(area * 0.5);
+    const room = cols - (cols > 150 ? motif * 2.6 : cols * 0.14);
+    px *= Math.min(1, room / ctx.measureText(text).width);
+    ctx.font = face(px);
+    ctx.textAlign = "center";
+    const m = ctx.measureText(text);
+    const mid =
+      rows / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    ctx.fillText(text, cols / 2, mid);
+
+    // A triangle motif repeats along the band on both sides of the word.
+    const half = m.width / 2 + motif * 0.9;
+    const tri = (cx: number) => {
+      const h = motif * 0.86;
+      const top = rows / 2 - h / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, top);
+      ctx.lineTo(cx - motif / 2, top + h);
+      ctx.lineTo(cx + motif / 2, top + h);
+      ctx.fill();
+    };
+    for (let n = 0; half + n * motif * 1.3 < cols; n++) {
+      tri(cols / 2 + half + n * motif * 1.3);
+      tri(cols / 2 - half - n * motif * 1.3);
+    }
+
+    const data = ctx.getImageData(0, 0, cols, rows).data;
+    const word = m.width / 2 + 2;
+    for (let y = BORDER + 2; y < rows - BORDER - 2; y++) {
+      for (let x = 0; x < cols; x++) {
+        if (data[(y * cols + x) * 4 + 3] < 128) continue;
+        map[y * cols + x] = Math.abs(x - cols / 2) < word ? INK : TRIM[0];
+      }
+    }
+    return map;
+  }
+
+  function draw(canvas: HTMLCanvasElement) {
+    const cell = innerWidth < 900 ? 3 : 5;
+    const cols = Math.ceil(canvas.clientWidth / cell) + 1;
+    const rows = Math.floor(canvas.clientHeight / cell);
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = color("night");
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const map = design(canvas.dataset.text!, cols, rows);
+    const sprites = new Map(
+      [...new Set(map)].map((name) => [name, stitch(name, cell)])
+    );
+    const s = cell * dpr;
+    for (let y = 0; y < rows; y++) {
+      const shift = y % 2 ? s / 2 : 0;
+      for (let x = 0; x < cols; x++) {
+        ctx.drawImage(
+          sprites.get(map[y * cols + x])!,
+          Math.round(x * s - shift),
+          Math.round(y * s)
+        );
+      }
+    }
+  }
+
+  // The band needs the page's color tokens and font face, so wait for the
+  // stylesheet: a module script can run before it has loaded.
+  const loaded = new Promise<void>((resolve) => {
+    if (document.readyState === "complete") resolve();
+    else addEventListener("load", () => resolve(), {once: true});
+  });
+
+  loaded
+    .then(() => document.fonts.load('40px "Dela Gothic One"'))
+    .then(() => {
+      const band = document.querySelector<HTMLCanvasElement>("canvas.band")!;
+      draw(band);
+
+      let width = innerWidth;
+      let timer = 0;
+      addEventListener("resize", () => {
+        if (innerWidth === width) return;
+        width = innerWidth;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => draw(band), 120);
+      });
+    });
+</script>
+
+<style is:global>
+  @font-face {
+    font-family: "Dela Gothic One";
+    src: url("/fonts/dela-gothic-one-400-latin.woff2") format("woff2");
+    font-display: swap;
+  }
+
+  :root.dark {
+    --night: #0b1b30;
+    --raised: #17324f;
+    --tomato: #f4472b;
+    --pink: #ff9fc6;
+    --yellow: #ffc83a;
+    --cream: #fff1dc;
+    --sky: #8fd0ff;
+
+    --background: var(--night);
+    --foreground: var(--cream);
+    --muted-foreground: #b3c4da;
+    --border: rgb(255 241 220 / 0.18);
+    --accent: var(--yellow);
+    --accent-foreground: var(--night);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+
+<style>
+  .page,
+  .top {
+    --edge: clamp(1.25rem, 4.5vw, 4.5rem);
+  }
+
+  .page {
+    width: auto;
+    max-width: none;
+    padding: 0;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .name {
+    font-family: "Dela Gothic One", system-ui, sans-serif;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 13ch;
+    font-size: clamp(2.35rem, 5vw, 4.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    max-width: 20ch;
+    font-size: clamp(1.9rem, 3.9vw, 3.5rem);
+    line-height: 1.08;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+    text-wrap: balance;
+  }
+
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+    color: var(--cream);
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.3em;
+  }
+
+  p code {
+    white-space: nowrap;
+  }
+
+  .top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem var(--edge);
+  }
+
+  .name {
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+
+  /* A 44px target that leaves the mark on the page edge. */
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.7rem;
+    font-size: 1.15rem;
+    transition: color 0.2s;
+  }
+
+  .icon:hover {
+    color: var(--pink);
+  }
+
+  .band {
+    display: block;
+    width: 100%;
+  }
+
+  .tilt {
+    margin: 1.4rem -3vw 0;
+    transform: rotate(-3deg);
+  }
+
+  .tilt .band {
+    height: clamp(15rem, 43vh, 26rem);
+  }
+
+  .hero-copy {
+    display: grid;
+    justify-items: center;
+    padding: 4rem var(--edge) 0;
+    text-align: center;
+  }
+
+  .hero-copy p {
+    margin-top: 1.5rem;
+    max-width: 44ch;
+    font-size: 1.2rem;
+  }
+
+  .offer {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 34rem);
+    margin-top: 2.25rem;
+  }
+
+  .page :global(.copy-line) {
+    align-items: center;
+    border-radius: 1.65rem;
+    background: var(--raised);
+  }
+
+  .page :global(.copy-line code) {
+    text-align: left;
+    padding: 0.9rem 0.5rem 0.9rem 1.35rem;
+    font-size: 0.9rem;
+    color: var(--cream);
+  }
+
+  .page :global(.copy-line button) {
+    min-height: 2.5rem;
+    margin: 0.4rem;
+    padding: 0 1.15rem;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--night);
+    font-weight: 650;
+    font-size: 0.92rem;
+    transition: background-color 0.2s;
+  }
+
+  .page :global(.copy-line button:hover) {
+    background: var(--cream);
+  }
+
+  .offer :global(.copy-line ~ .copy-line) {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .offer :global(.copy-line ~ .copy-line code) {
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+
+  .offer :global(.copy-line ~ .copy-line button) {
+    background: none;
+    padding-left: 0.25rem;
+    color: var(--yellow);
+  }
+
+  section {
+    padding: clamp(6rem, 13vw, 11rem) var(--edge) 0;
+    text-align: center;
+  }
+
+  h2,
+  .lede {
+    margin-inline: auto;
+  }
+
+  .lede {
+    margin-top: 1.5rem;
+    max-width: 58ch;
+  }
+
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .weave {
+    display: block;
+    width: 100%;
+    margin-top: 3rem;
+  }
+
+  .weave.tall {
+    display: none;
+  }
+
+  .weave path {
+    fill: none;
+    stroke: var(--thread);
+    stroke-width: 22;
+  }
+
+  .weave text {
+    fill: var(--cream);
+    font:
+      500 20px ui-monospace,
+      "SF Mono",
+      Menlo,
+      monospace;
+  }
+
+  .plate circle {
+    fill: #1f4266;
+  }
+
+  .plate text {
+    font:
+      400 30px "Dela Gothic One",
+      sans-serif;
+  }
+
+  ol {
+    display: grid;
+    gap: 3.5rem;
+    width: min(100%, 34rem);
+    margin: 3.5rem auto 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ol h3 {
+    margin-bottom: 1rem;
+  }
+
+  ol :global(.copy-line ~ p) {
+    margin-top: 1rem;
+  }
+
+  .source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 3.5rem;
+    font-size: 1.1rem;
+    text-decoration-color: var(--pink);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (max-width: 56rem) {
+    .tilt .band {
+      height: clamp(11.5rem, 30vw, 17rem);
+    }
+
+    .offer :global(.copy-line ~ .copy-line code) {
+      font-size: 0.94rem;
+      text-wrap: balance;
+    }
+
+    .hero-copy {
+      padding-top: 2.75rem;
+    }
+
+    .weave.wide {
+      display: none;
+    }
+
+    .weave.tall {
+      display: block;
+      max-width: 26rem;
+      margin-inline: auto;
+    }
+
+    .weave.tall text {
+      font-size: 15px;
+    }
+
+    .weave.tall .plate text {
+      font-size: 24px;
+    }
+  }
+</style>

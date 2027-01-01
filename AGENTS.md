@@ -4,8 +4,9 @@ Guidance for coding agents working in this repository.
 
 ## Project Overview
 
-4rays.net is the Four Rays marketing site: a single static page built with
-Astro 7 and Tailwind CSS v4. The build is fully static (`output: "static"` in
+4rays.net is the Four Rays marketing site: a static home page and a landing
+page for xbridge at `/xbridge`, built with Astro 7 and Tailwind CSS v4. The
+build is fully static (`output: "static"` in
 [astro.config.mjs](astro.config.mjs)); there is no server adapter. The site is
 in English only until Japanese copy exists.
 
@@ -33,9 +34,13 @@ three CI commands.
 
 ## Architecture
 
-- [src/pages/[...lang]/index.astro](src/pages/[...lang]/index.astro) — the only
+- [src/pages/[...lang]/index.astro](src/pages/[...lang]/index.astro) — the home
   page. A single rest route resolves the locale, so the default locale renders
   at `/` and any future locale renders under its prefix.
+- [src/pages/xbridge.astro](src/pages/xbridge.astro) — the xbridge landing page.
+  It has its own identity and is dark only. Its install commands live in
+  [src/data/xbridge.ts](src/data/xbridge.ts); check them and the page copy
+  against the xbridge README when the CLI changes.
 - [src/components/](src/components/) — UI components:
   - `CircleLink.astro` — a project circle on the home page.
   - `CompanyLogo.astro` — the animated Four Rays logo.
@@ -45,6 +50,8 @@ three CI commands.
   - `Monogram.astro` — text mark inside a circle that has no image.
   - `SetTheme.astro` — inline script that sets or removes the `dark` class on
     `<html>` before first paint. Must stay first in `Base.astro`'s `<head>`.
+  - `xbridge/CopyLine.astro` — a command with a copy button.
+  - `xbridge/GitHubMark.astro` — the GitHub icon.
   - `TeaserCircle.astro` — a "coming soon" circle with the 極秘 mark. Not on
     the page today; add it to the circle list to show it again.
 - [src/data/projects.ts](src/data/projects.ts) — the project circles shown on
@@ -75,6 +82,8 @@ do not add locale machinery until the owner supplies the copy.
   on `:root`, dark values on `.dark`, exposed to Tailwind through
   `@theme inline`. Use the tokens (`var(--background)`, `bg-card`, etc.);
   never hardcode colors in components.
+- `/xbridge` passes `theme="dark"` to `Base.astro`, which skips `SetTheme.astro`
+  and locks the `dark` class. The page overrides the tokens with its own palette.
 - Dark mode is class-based (`@variant dark`), decided before first paint by
   `SetTheme.astro` from a valid `localStorage.theme` (`light`, `dark`,
   `system`) or else the system scheme. There is no theme picker UI.
@@ -83,7 +92,8 @@ do not add locale machinery until the owner supplies the copy.
 
 The Unbounded display font is self-hosted from
 [public/fonts/](public/fonts/) and declared in `Base.astro`; body text uses
-the system font stack.
+the system font stack. `/xbridge` also self-hosts Dela Gothic One for its
+headings and woven band.
 
 ### SEO
 
@@ -93,7 +103,8 @@ names it.
 
 ## Conventions
 
-- Keep the site a single page. No blog, content collections, or new routes.
+- The site has two pages: `/` and `/xbridge`. Add no blog, content collections,
+  or other routes unless the owner asks.
 - Import aliases: `@/*` maps to `src/*` ([tsconfig.json](tsconfig.json)).
 - Formatting is Prettier with `prettier-plugin-astro` and
   `prettier-plugin-tailwindcss` ([.prettierrc.json](.prettierrc.json)):

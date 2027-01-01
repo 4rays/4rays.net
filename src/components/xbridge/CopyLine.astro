@@ -1,0 +1,84 @@
+---
+/** A command with a copy button. Each page styles `.copy-line` itself. */
+interface Props {
+  text: string;
+  /** Shorter text to show in place of the copied one. */
+  label?: string;
+  action?: string;
+}
+
+const {text, label = text, action = "Copy"} = Astro.props;
+---
+
+<div class="copy-line">
+  <code>{label}</code>
+  <button type="button" data-copy={text}>
+    <span aria-live="polite">{action}</span>
+  </button>
+</div>
+
+<script>
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // The clipboard API needs a secure context; fall back to a selection.
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const done = document.execCommand("copy");
+      area.remove();
+      return done;
+    }
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "button[data-copy]"
+  )) {
+    const label = button.querySelector("span")!;
+    const idle = label.textContent;
+    let timer = 0;
+    button.addEventListener("click", async () => {
+      const done = await copy(button.dataset.copy!);
+      label.textContent = done ? "Copied" : "Select and copy";
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (label.textContent = idle), 2000);
+      button.focus({preventScroll: true});
+    });
+  }
+</script>
+
+<style>
+  .copy-line {
+    display: flex;
+    align-items: stretch;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  @media (max-width: 40rem) {
+    code {
+      white-space: normal;
+    }
+  }
+
+  button {
+    flex: none;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

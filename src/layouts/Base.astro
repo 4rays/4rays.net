@@ -9,11 +9,13 @@ interface Props {
   description?: string;
   previewImage?: string;
   locale: Locale;
+  /** "dark" locks the page to the dark tokens and skips theme detection. */
+  theme?: "auto" | "dark";
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const {locale} = Astro.props;
+const {locale, theme = "auto"} = Astro.props;
 const t = useTranslations(locale);
 
 let {
@@ -28,15 +30,18 @@ const previewImageURL = previewImage
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} class:list={[theme === "dark" && "dark"]}>
   <head>
-    <SetTheme />
+    {theme === "auto" && <SetTheme />}
     <meta charset="utf-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="color-scheme"
+      content={theme === "dark" ? "dark" : "light dark"}
+    />
 
     <!-- Icons -->
     <!-- <link
