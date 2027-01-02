@@ -23,6 +23,7 @@ pnpm dev              # Start dev server at localhost:4321
 pnpm build            # Build the production site to ./dist/ (CI)
 pnpm preview          # Build and preview the production site locally
 pnpm check            # Type check with astro check (CI)
+pnpm previews         # Build, then render the link preview images (macOS)
 pnpm format           # Format the repository with Prettier
 pnpm format:check     # Verify formatting with Prettier (CI)
 ```
@@ -62,8 +63,8 @@ three CI commands.
 - [src/consts.ts](src/consts.ts) — site-wide constants (URL, author, contact).
 - [src/layouts/Base.astro](src/layouts/Base.astro) — the only layout. Owns the
   SEO head: title, description, canonical URL, Open Graph and Twitter tags
-  (with `og:image`/`twitter:image` when `previewImage` is passed), sitemap
-  link, generator meta, and the self-hosted Unbounded `@font-face`.
+  (with the link preview image), sitemap link, generator meta, and the
+  self-hosted Unbounded `@font-face`.
 
 ### Internationalization
 
@@ -103,6 +104,25 @@ headings and woven band.
 `Base.astro` renders the full head; [@astrojs/sitemap](package.json) builds
 `sitemap-index.xml` at build time, and [public/robots.txt](public/robots.txt)
 names it.
+
+### Link Preview Images
+
+`Base.astro` sets `og:image` and `twitter:image` on every page. The default is
+[public/previews/four-rays.png](public/previews/four-rays.png); `/xbridge`
+passes its own `previewImage`. Every preview image must be 1200x630, because
+`Base.astro` declares that size.
+
+[scripts/preview-images.mjs](scripts/preview-images.mjs) renders the images from
+the built pages, with extra CSS that hides everything but the artwork. Run
+`pnpm previews` after a change to the xbridge band, the logo, the wordmark, the
+lattice, or their colors, then look at the images and commit them. Add
+`--social <file.png>` to also write a 2400x1350 xbridge image for social media
+posts. The script needs macOS, the `agweb` CLI, and a Retina display, so CI does
+not run it.
+
+The script has its own copy of the logo outline (`LOGO`), because the one in
+`CompanyLogo.astro` shows uneven corners at a thicker stroke. Update both when
+the logo changes.
 
 ## Conventions
 
