@@ -7,7 +7,8 @@ import "@/styles.css";
 interface Props {
   title?: string;
   description?: string;
-  previewImage?: string;
+  /** Link preview image, 1200x630. Defaults to the Four Rays one. */
+  previewImage?: {src: string; alt: string};
   locale: Locale;
   /** "dark" locks the page to the dark tokens and skips theme detection. */
   theme?: "auto" | "dark";
@@ -21,12 +22,10 @@ const t = useTranslations(locale);
 let {
   title = t.site.title,
   description = t.site.description,
-  previewImage
+  previewImage = {src: "/previews/four-rays.png", alt: t.site.previewAlt}
 } = Astro.props;
 
-const previewImageURL = previewImage
-  ? new URL(previewImage, Astro.site)
-  : undefined;
+const previewImageURL = new URL(previewImage.src, Astro.site);
 ---
 
 <!doctype html>
@@ -88,18 +87,18 @@ const previewImageURL = previewImage
     <meta property="og:url" content={Astro.url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-
-    {previewImageURL && <meta property="og:image" content={previewImageURL} />}
+    <meta property="og:image" content={previewImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={previewImage.alt} />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={Astro.url} />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
-
-    {previewImageURL && (
-      <meta property="twitter:image" content={previewImageURL} />
-    )}
+    <meta property="twitter:image" content={previewImageURL} />
+    <meta property="twitter:image:alt" content={previewImage.alt} />
   </head>
   <body>
     <slot />
